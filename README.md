@@ -59,3 +59,28 @@ e.g.
 
 NOTE: You can install any libraries if needed.
 The above libraries are already on the project (just npm install)
+
+
+### Positions API
+
+The app includes **built-in API routes** at `/api/positions`, so it works without any external server. Positions are stored in memory (same process) and persist until the dev server restarts. Just run:
+
+```bash
+npm run dev
+```
+
+Optional: use **Mockoon** for an external mock at `http://localhost:3002` with the included environment file:
+
+```bash
+npm run mock:start
+```
+
+This loads `./mockoon-environment.json` (single-environment format required by the CLI). The mock provides:
+
+- `GET /api/positions` – list positions (tree seed data)
+- `POST /api/positions` – create position
+- `GET /api/positions/:id` – get one position
+- `PUT /api/positions/:id` – update position
+- `DELETE /api/positions/:id` – delete position
+
+If the CLI prompts to repair an old file, use `npm run mock:start:repair` instead.

@@ -1,0 +1,192 @@
+{
+  "uuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "lastMigration": 33,
+  "name": "Positions API",
+  "endpointPrefix": "",
+  "latency": 0,
+  "port": 3002,
+  "hostname": "",
+  "rootChildren": [
+    { "uuid": "b1111111-1111-4111-8111-111111111111", "type": "route" },
+    { "uuid": "b2222222-2222-4222-8222-222222222222", "type": "route" },
+    { "uuid": "b3333333-3333-4333-8333-333333333333", "type": "route" },
+    { "uuid": "b4444444-4444-4444-8444-444444444444", "type": "route" },
+    { "uuid": "b5555555-5555-4555-8555-555555555555", "type": "route" }
+  ],
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "b1111111-1111-4111-8111-111111111111",
+      "type": "http",
+      "documentation": "List all positions",
+      "method": "get",
+      "endpoint": "api/positions",
+      "responses": [
+        {
+          "uuid": "c1111111-1111-4111-8111-111111111111",
+          "body": "[\n  {\n    \"id\": \"1\",\n    \"title\": \"CEO\",\n    \"description\": \"Chief Executive Officer\",\n    \"parentId\": null\n  },\n  {\n    \"id\": \"2\",\n    \"title\": \"CTO\",\n    \"description\": \"Chief Technology Officer\",\n    \"parentId\": \"1\"\n  },\n  {\n    \"id\": \"3\",\n    \"title\": \"CFO\",\n    \"description\": \"Chief Financial Officer\",\n    \"parentId\": \"1\"\n  },\n  {\n    \"id\": \"4\",\n    \"title\": \"Project Manager\",\n    \"description\": \"Manages projects\",\n    \"parentId\": \"2\"\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "inline",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "b2222222-2222-4222-8222-222222222222",
+      "type": "http",
+      "documentation": "Create position",
+      "method": "post",
+      "endpoint": "api/positions",
+      "responses": [
+        {
+          "uuid": "c2222222-2222-4222-8222-222222222222",
+          "body": "{\n  \"id\": \"{{faker 'string.uuid'}}\",\n  \"title\": \"{{body 'title'}}\",\n  \"description\": \"{{body 'description'}}\",\n  \"parentId\": \"{{body 'parentId'}}\"\n}",
+          "latency": 0,
+          "statusCode": 201,
+          "label": "",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "inline",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "b3333333-3333-4333-8333-333333333333",
+      "type": "http",
+      "documentation": "Get one position by id",
+      "method": "get",
+      "endpoint": "api/positions/:id",
+      "responses": [
+        {
+          "uuid": "res-get-one",
+          "body": "{\n  \"id\": \"{{urlParam 'id'}}\",\n  \"title\": \"Position\",\n  \"description\": \"Description\",\n  \"parentId\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "inline",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "b4444444-4444-4444-8444-444444444444",
+      "type": "http",
+      "documentation": "Update position",
+      "method": "put",
+      "endpoint": "api/positions/:id",
+      "responses": [
+        {
+          "uuid": "c4444444-4444-4444-8444-444444444444",
+          "body": "{\n  \"id\": \"{{urlParam 'id'}}\",\n  \"title\": \"{{body 'title'}}\",\n  \"description\": \"{{body 'description'}}\",\n  \"parentId\": \"{{body 'parentId'}}\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "inline",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "b5555555-5555-4555-8555-555555555555",
+      "type": "http",
+      "documentation": "Delete position",
+      "method": "delete",
+      "endpoint": "api/positions/:id",
+      "responses": [
+        {
+          "uuid": "c5555555-5555-4555-8555-555555555555",
+          "body": "",
+          "latency": 0,
+          "statusCode": 204,
+          "label": "",
+          "headers": [],
+          "bodyType": "inline",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [],
+  "proxyReqHeaders": [],
+  "proxyResHeaders": [],
+  "data": [],
+  "callbacks": []
+}

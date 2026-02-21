@@ -1,0 +1,29 @@
+src
+ ┣ api
+ ┃ ┗ positions.ts
+ ┣ app
+ ┃ ┣ create
+ ┃ ┃ ┗ page.tsx
+ ┃ ┣ positions
+ ┃ ┃ ┗ page.tsx
+ ┃ ┣ favicon.ico
+ ┃ ┣ globals.css
+ ┃ ┣ layout.tsx
+ ┃ ┣ page.tsx
+ ┃ ┗ providers.tsx
+ ┣ components
+ ┃ ┣ navigation
+ ┃ ┃ ┗ Link.tsx
+ ┃ ┣ PositionForm.tsx
+ ┃ ┣ PositionNode.tsx
+ ┃ ┗ PositionTree.tsx
+ ┣ hooks
+ ┃ ┗ usePositions.ts
+ ┣ store
+ ┃ ┣ positionSlice.ts
+ ┃ ┗ store.ts
+ ┣ types
+ ┃ ┗ position.ts
+ ┣ utils
+ ┣ mockoon-config.json
+ ┗ theme.ts

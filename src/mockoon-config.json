@@ -1,0 +1,1 @@
+{"source":"mockoon-cli","data":{"environments":[{"uuid":"env1","name":"Test API","endpointPrefix":"","routes":[{"uuid":"route1","method":"get","endpoint":"hello","responses":[{"uuid":"res1","statusCode":200,"body":"Mockoon working"}]}]}]}}

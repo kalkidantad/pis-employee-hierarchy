@@ -3,27 +3,29 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+  --app-bg: #0d1f1c;
+  --app-surface: #14332e;
+  --app-border: #1e4d46;
+  --app-text: #f1f5f9;
+  --app-text-muted: #94a3b8;
+  --app-teal: #14b8a6;
+  --app-teal-dim: #0f766e;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  color: var(--app-text);
+  background: var(--app-bg);
+}
+
+[data-mantine-color-scheme] input,
+[data-mantine-color-scheme] textarea,
+[data-mantine-color-scheme] [data-mantine-select-input] {
+  color: #f1f5f9 !important;
+}
+
+[data-mantine-color-scheme] input::placeholder,
+[data-mantine-color-scheme] textarea::placeholder {
+  color: #64748b !important;
 }
 
 @layer utilities {
