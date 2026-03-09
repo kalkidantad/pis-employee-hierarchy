@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "types": ["jest", "node"],
+    "typeRoots": ["./node_modules/@types", "./src/types"],
     "lib": [
       "dom",
       "dom.iterable",
@@ -28,13 +30,17 @@
         "./src/*"
       ]
     },
+    "target": "ES2017"
   },
   "include": [
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    "src/**/*", 
+    "jest.setup.js",
+    "src/types/testing.d.ts",
   ],
   "exclude": [
     "node_modules"

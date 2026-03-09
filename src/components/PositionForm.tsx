@@ -23,8 +23,25 @@ import { usePositions } from '@/hooks/usePositions';
 import { createPosition, updatePosition } from '@/api/positions';
 
 const schema = yup.object({
-  title: yup.string().required('Position title is required'),
-  description: yup.string().default('').max(200, 'Description cannot exceed 200 characters'),
+  title: yup
+    .string()
+    .required('Position title is required')
+    .matches(
+      /^[a-zA-Z0-9\s\-_]+$/,  // Allows: letters, numbers, spaces, hyphens, underscores
+      'Only letters, numbers, spaces, hyphens (-), and underscores (_) are allowed'
+    )
+    .min(2, 'Title must be at least 2 characters')
+    .max(100, 'Title cannot exceed 100 characters'),
+    
+  description: yup
+    .string()
+    .default('')
+    .max(200, 'Description cannot exceed 200 characters')
+    .matches(
+      /^[a-zA-Z0-9\s\.\,\!\?\-\_]+$/,  // Slightly more permissive for descriptions
+      'Only letters, numbers, spaces, and basic punctuation are allowed'
+    ),
+    
   parentId: yup.string().nullable().default(null),
 });
 
@@ -199,8 +216,8 @@ export default function PositionForm({
                 onChange={(e) => field.onChange(e.target.value || null)}
                 disabled={isSubmitting}
                 error={errors.parentId?.message}
-                className="[&_select]:bg-[var(--app-surface)] [&_select]:text-slate-100 [&_select]:border-[var(--app-border)]"
-              />
+                rightSection={null} 
+                className="[&_select]:bg-[var(--app-surface)] [&_select]:text-slate-100 [&_select]:border-[var(--app-border)] [&_select]:appearance-none"              />
             )}
           />
 

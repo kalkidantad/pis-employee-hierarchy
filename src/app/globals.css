@@ -28,6 +28,16 @@ body {
   color: #64748b !important;
 }
 
+.mantine-ComboboxChevron-chevron,
+[data-combobox-chevron="true"],
+.mantine-NativeSelect-section[data-position="right"] {
+  display: none !important;
+}
+
+[data-mantine-color-scheme] select {
+  padding-right: 0.75rem !important;
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

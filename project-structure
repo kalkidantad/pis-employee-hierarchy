@@ -2,6 +2,12 @@ src
  ┣ api
  ┃ ┗ positions.ts
  ┣ app
+ ┃ ┣ api
+ ┃ ┃ ┗ positions
+ ┃ ┃ ┃ ┣ [id]
+ ┃ ┃ ┃ ┃ ┗ route.ts
+ ┃ ┃ ┃ ┣ route.ts
+ ┃ ┃ ┃ ┗ store.ts
  ┃ ┣ create
  ┃ ┃ ┗ page.tsx
  ┃ ┣ positions
@@ -9,10 +15,14 @@ src
  ┃ ┣ favicon.ico
  ┃ ┣ globals.css
  ┃ ┣ layout.tsx
+ ┃ ┣ loading.tsx
  ┃ ┣ page.tsx
  ┃ ┗ providers.tsx
  ┣ components
+ ┃ ┣ __tests__
+ ┃ ┃ ┗ PositionNode.test.tsx
  ┃ ┣ navigation
+ ┃ ┃ ┣ AppNav.tsx
  ┃ ┃ ┗ Link.tsx
  ┃ ┣ PositionForm.tsx
  ┃ ┣ PositionNode.tsx
@@ -23,7 +33,9 @@ src
  ┃ ┣ positionSlice.ts
  ┃ ┗ store.ts
  ┣ types
- ┃ ┗ position.ts
+ ┃ ┣ position.ts
+ ┃ ┗ testing.d.ts
  ┣ utils
  ┣ mockoon-config.json
+ ┣ test-utils.tsx
  ┗ theme.ts
