@@ -209,7 +209,7 @@ export default function PositionForm({
             control={control}
             render={({ field }) => (
               <NativeSelect
-                label="Parent Position:"
+                label="Reporting To:"
                 data={parentOptions}
                 value={field.value ?? ''}
                 onChange={(e) => field.onChange(e.target.value || null)}

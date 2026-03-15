@@ -33,6 +33,17 @@ $ npm run test
 This is the backend service for the Employee Hierarchy application.  
 It provides REST APIs for managing organizational positions and their hierarchical relationships.
 
+## Key Features
+
+- Create positions
+- Update positions
+- Delete positions
+- Retrieve hierarchical organization tree
+- Input validation using DTOs
+- Tree queries using TypeORM
+
+---
+
 ## Tech Stack
 
 - **NestJS** – Backend framework
@@ -41,9 +52,6 @@ It provides REST APIs for managing organizational positions and their hierarchic
 - **Swagger** – API documentation
 - **Jest** – Testing framework
 
+## Future Improvements
 
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
+- Pagination and filtering

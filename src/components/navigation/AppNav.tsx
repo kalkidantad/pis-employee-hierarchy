@@ -19,7 +19,7 @@ export function AppNav() {
       <Group gap="xs">
         <IconHierarchy2 size={28} stroke={1.5} className="text-teal-400" />
         <Text fw={700} size="lg" className="text-slate-100">
-          Perago
+          Position Information System
         </Text>
       </Group>
       <nav className="flex items-center gap-0">

@@ -1,11 +1,18 @@
 // src/app/page.tsx
+'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { Box, Title, Text, Button, Group } from '@mantine/core';
 import { IconHierarchy2, IconPlus } from '@tabler/icons-react';
 import { PositionTree } from '@/components/PositionTree';
 import PositionForm from '@/components/PositionForm';
 
 export default function Home() {
+  // Why: keep SPA behavior – after creating a position in the left form,
+  // we bump this key so PositionTree remounts and refetches its tree
+  // without a full page reload.
+  const [treeKey, setTreeKey] = useState(0);
+
   return (
     <Box className="min-h-[calc(100vh-56px)] bg-[var(--app-bg)]">
       <div className="container mx-auto px-4 py-8">
@@ -35,10 +42,10 @@ export default function Home() {
         <Box className="overflow-visible rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] shadow-xl">
           <div className="grid grid-cols-1 gap-8 p-6 lg:grid-cols-3">
             <div className="lg:col-span-1" style={{ overflow: 'visible' }}>
-              <PositionForm />
+              <PositionForm onSuccess={() => setTreeKey((k) => k + 1)} />
             </div>
             <div className="lg:col-span-2 border-t border-[var(--app-border)] pt-6 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0">
-              <PositionTree showAddButton />
+              <PositionTree key={treeKey} showAddButton />
             </div>
           </div>
         </Box>

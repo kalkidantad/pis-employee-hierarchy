@@ -33,7 +33,14 @@ The project is split into a **Next.js Frontend** and a **NestJS Backend**.
 
 ---
 
-## Features Implementation
+## Features
+
+- Create new positions
+- View organizational hierarchy
+- Update positions
+- Delete positions
+- Form validation
+- State management with Redux
 
 ### Frontend Flow
 - **Custom Hooks**: 
@@ -59,9 +66,14 @@ cp .env.example .env
 npm install
 npm run start:dev
 
-**Future Work**
 
-- Deployment
+
+## Future Improvements
+
+- drag-and-drop hierarchy editing
+- search within org tree
+- deploy
+
 
      
 
