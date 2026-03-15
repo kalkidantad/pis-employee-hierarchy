@@ -38,7 +38,7 @@ const schema = yup.object({
     .default('')
     .max(200, 'Description cannot exceed 200 characters')
     .matches(
-      /^[a-zA-Z0-9\s\.\,\!\?\-\_]+$/,  // Slightly more permissive for descriptions
+      /^[a-zA-Z0-9\s\.\,\!\?\-\_]*$/,  
       'Only letters, numbers, spaces, and basic punctuation are allowed'
     ),
     
@@ -194,7 +194,7 @@ export default function PositionForm({
           />
 
           <Textarea
-            label="Description"
+            label="Description:"
             description={`${watch('description')?.length ?? 0}/200 characters. Optional.`}
             placeholder="Describe the role and responsibilities"
             {...register('description')}
@@ -209,8 +209,7 @@ export default function PositionForm({
             control={control}
             render={({ field }) => (
               <NativeSelect
-                label="Parent Position"
-                description="Leave empty for a root position (e.g. CEO)"
+                label="Parent Position:"
                 data={parentOptions}
                 value={field.value ?? ''}
                 onChange={(e) => field.onChange(e.target.value || null)}

@@ -1,86 +1,67 @@
-# Perago Information System
-## React Task
+# Perago Information System - Employee Hierarchy Management
 
-### Requirement
-Build SPA web application for registering organization's employee hierarchy or structure
-1. shall create employee position/role
-2. the position should be hierarchical there is a parent child relationship between the positions
-  e.g. CEO can be root position no parent and CFO is a child of CEO
-3. shall get and list the positions in a tree mode with unlimited n positions
-e.g.
+A professional-grade Single Page Application (SPA) built to manage complex organizational structures. This project demonstrates a full-stack implementation using a decoupled architecture, focusing on hierarchical data structures and clean code principles.
 
-        CEO
-        ├── CTO
-        │   └── Project Manager
-        │       └── Product Owner
-        │           ├── Tech Lead
-        │           │   ├── Frontend Developer
-        │           │   ├── Backend Developer
-        │           │   ├── DevOps Engineer
-        │           │   └── ..
-        │           ├── QA Engineer
-        │           ├── Scrum Master
-        │           └── ...
-        ├── CFO
-        │   ├── Chef Accountant
-        │   │   ├── Financial Analyst
-        │   │   └── Account and Payable
-        │   └── Internal Audit
-        ├── COO
-        │   ├── Product Manager
-        │   ├── Operation Manager
-        │   ├── Customer Relation
-        │   └── ...
-        └── HR
-4. shall click on the list and get one of employee positions and update/delete it
-5. Model (you can update this model if needed)
-    | Column      |    Type     |
-    |-------------|-------------|
-    | id          | int         |
-    | name        | string      |
-    | description | string      |
-    | parentId    | in          |
-6. The app shall have routing, api call, state management(desirable),
-7. The app shall have interactive page layout (Good UI/UX)
-8. The forms in the app should be [Rect Hook Form](https://www.react-hook-form.com/) and have validation
+---
 
-### Resources to use (Required)
-- Framework [Mantine](https://mantine.dev/)
-- Styles [TailwindCss](https://tailwindcss.com/)
-- State Management [Redux Toolkit](https://redux-toolkit.js.org/)
-- Validation [Yub](https://www.npmjs.com/package/yup) - Not Mandatory
-- Http request [Axios](https://github.com/axios/axios)
-- From [React Hook Form](https://www.react-hook-form.com/)
-- Use REST apis from [Firebase Database REST API](https://firebase.google.com/docs/reference/rest/database) or [Mockoon](https://mockoon.com/) or any other mock api
+## System Architecture & Design Patterns
 
-### Extra Resources
-- [Lodash](https://lodash.com/docs/)
-- [NextJs](https://nextjs.org/) (Not Installed)
+### 1. Separation of Concerns (SoC)
+The project is split into a **Next.js Frontend** and a **NestJS Backend**. 
+- **Modular Design**: The frontend is organized into distinct layers: UI Components, Custom Hooks (Logic Layer), and API Repositories (Data Access Layer). 
+- **Data Mapper Pattern**: Implemented in `src/api/positions.ts` to bridge the gap between backend naming conventions (`name`) and frontend UI requirements (`title`).
 
-NOTE: You can install any libraries if needed.
-The above libraries are already on the project (just npm install)
+### 2. Other 
+- **Hierarchical Tree Processing**: The system manages an N-level deep tree. 
+- **Server-Side Tree Generation**: Instead of fetching thousands of rows and building a tree on the client, the backend utilizes a **Closure Table** strategy via TypeORM to return a pre-nested JSON structure. This ensures O(1) or O(log n) efficiency for complex hierarchy retrievals.
+- **Cycle Detection**: The service layer implements recursive checks to prevent "Logic Paradoxes" (e.g., ensuring a manager cannot report to their own subordinate).
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Purpose |
+|:---|:---|:---|
+| **Framework** | Next.js (App Router) | High-performance React framework with built-in routing. |
+| **UI Library** | Mantine + TailwindCSS | Accessible components with utility-first styling for a modern UX. |
+| **State Management** | Redux Toolkit | Centralized "Single Source of Truth" for global application state. |
+| **Form Handling** | React Hook Form | Optimized, non-re-rendering form state management. |
+| **Validation** | Yup | Schema-based validation for robust client-side data integrity. |
+| **Backend** | NestJS | Node.js framework for scalable, server-side applications (OOP/SOLID). |
+| **Database** | PostgreSQL | Relational database to ensure ACID compliance. |
+| **ORM** | TypeORM | Object-Relational Mapping with specialized Tree-Repository support. |
+
+---
+
+## Features Implementation
+
+### Frontend Flow
+- **Custom Hooks**: 
+    - `usePositions`: Retrieves a **Flat List** for O(n) efficiency in dropdown selections.
+    - `usePositionsTree`: Retrieves a **Nested Tree** for recursive rendering of the Org Chart.
+- **Defensive Programming**: API clients map backend UUIDs and handle null-checks to prevent UI crashes.
 
 
-### Positions API
+---
 
-The app includes **built-in API routes** at `/api/positions`, so it works without any external server. Positions are stored in memory (same process) and persist until the dev server restarts. Just run:
+## Getting Started
 
+### 1. Backend Setup (NestJS + PostgreSQL)
 ```bash
-npm run dev
-```
+# 1. Create the database
+createdb orga_structure
 
-Optional: use **Mockoon** for an external mock at `http://localhost:3002` with the included environment file:
+# 2. Setup Environment
+cd backend
+cp .env.example .env 
 
-```bash
-npm run mock:start
-```
+# 3. Install & Start
+npm install
+npm run start:dev
 
-This loads `./mockoon-environment.json` (single-environment format required by the CLI). The mock provides:
+**Future Work**
 
-- `GET /api/positions` – list positions (tree seed data)
-- `POST /api/positions` – create position
-- `GET /api/positions/:id` – get one position
-- `PUT /api/positions/:id` – update position
-- `DELETE /api/positions/:id` – delete position
+- Deployment
 
-If the CLI prompts to repair an old file, use `npm run mock:start:repair` instead.
+     
+

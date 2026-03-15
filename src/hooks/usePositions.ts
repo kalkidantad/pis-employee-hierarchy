@@ -1,22 +1,20 @@
 // src/hooks/usePositions.ts
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
 import { Position } from '@/types/position';
-
-const API_URL = '/api/positions';
+import { fetchPositions as fetchPositionsApi } from '@/api/positions';
 
 export function usePositions() {
   const [positions, setPositions] = useState<Position[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
 
-  const fetchPositions = useCallback(async () => {
+  const load = useCallback(async () => {
     setIsLoading(true);
     setIsError(false);
     
     try {
-      const response = await axios.get<Position[]>(API_URL);
-      setPositions(response.data);
+      const data = await fetchPositionsApi();
+      setPositions(data);
     } catch (error) {
       console.error('Error fetching positions:', error);
       setIsError(true);
@@ -26,12 +24,12 @@ export function usePositions() {
   }, []);
 
   useEffect(() => {
-    fetchPositions();
-  }, [fetchPositions]);
+    load();
+  }, [load]);
 
   const refetch = useCallback(() => {
-    fetchPositions();
-  }, [fetchPositions]);
+    load();
+  }, [load]);
 
   return {
     positions,

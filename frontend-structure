@@ -4,10 +4,7 @@ src
  ┣ app
  ┃ ┣ api
  ┃ ┃ ┗ positions
- ┃ ┃ ┃ ┣ [id]
- ┃ ┃ ┃ ┃ ┗ route.ts
- ┃ ┃ ┃ ┣ route.ts
- ┃ ┃ ┃ ┗ store.ts
+ ┃ ┃ ┃ ┗ [id]
  ┃ ┣ create
  ┃ ┃ ┗ page.tsx
  ┃ ┣ positions
@@ -28,7 +25,8 @@ src
  ┃ ┣ PositionNode.tsx
  ┃ ┗ PositionTree.tsx
  ┣ hooks
- ┃ ┗ usePositions.ts
+ ┃ ┣ usePositions.ts
+ ┃ ┗ usePositionsTree.ts
  ┣ store
  ┃ ┣ positionSlice.ts
  ┃ ┗ store.ts

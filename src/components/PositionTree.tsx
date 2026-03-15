@@ -1,7 +1,7 @@
 // src/components/PositionTree.tsx
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState } from 'react';
 import { 
   Text, 
   Button, 
@@ -26,7 +26,7 @@ import {
 } from '@tabler/icons-react';
 import { PositionNode } from '@/components/PositionNode';
 import { Position } from '@/types/position';
-import { usePositions } from '@/hooks/usePositions';
+import { usePositionsTree } from '@/hooks/usePositionsTree';
 import { deletePositionById } from '@/api/positions';
 import PositionForm from '@/components/PositionForm';
 
@@ -35,7 +35,7 @@ interface PositionTreeProps {
 }
 
 export function PositionTree({ showAddButton = true }: PositionTreeProps) {
-  const { positions, isLoading, isError, refetch } = usePositions();
+  const { tree, isLoading, isError, refetch } = usePositionsTree();
   const [expanded, setExpanded] = useState<string[]>([]);
   const [editingPosition, setEditingPosition] = useState<Position | null>(null);
   const [deletePosition, setDeletePosition] = useState<Position | null>(null);
@@ -47,35 +47,7 @@ export function PositionTree({ showAddButton = true }: PositionTreeProps) {
   const [formError, setFormError] = useState<string | null>(null);
   
 
-  // Transform positions into a tree structure
-  const tree = useMemo(() => {
-    if (!positions) return [];
-    
-    const map = new Map<string, Position>();
-    const roots: Position[] = [];
-    
-    // Create a map of all positions
-    positions.forEach(position => {
-      map.set(position.id, { ...position, children: [] });
-    });
-    
-    // Build the tree structure
-    positions.forEach(position => {
-      const node = map.get(position.id);
-      if (node) {
-        if (position.parentId && map.has(position.parentId)) {
-          const parent = map.get(position.parentId);
-          if (parent) {
-            parent.children?.push(node);
-          }
-        } else {
-          roots.push(node);
-        }
-      }
-    });
-    
-    return roots;
-  }, [positions]);
+  // `tree` is already nested from GET /positions/tree
 
   const toggleExpand = (id: string) => {
     setExpanded(prev => 

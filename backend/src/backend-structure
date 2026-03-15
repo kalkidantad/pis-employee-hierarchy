@@ -1,0 +1,15 @@
+src
+ ┣ positions
+ ┃ ┣ dto
+ ┃ ┃ ┣ create-position.dto.ts
+ ┃ ┃ ┗ update-position.dto.ts
+ ┃ ┣ position.entity.ts
+ ┃ ┣ positions.controller.spec.ts
+ ┃ ┣ positions.controller.ts
+ ┃ ┣ positions.module.ts
+ ┃ ┗ positions.service.ts
+ ┣ app.controller.spec.ts
+ ┣ app.controller.ts
+ ┣ app.module.ts
+ ┣ app.service.ts
+ ┗ main.ts
