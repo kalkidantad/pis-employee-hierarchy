@@ -26,7 +26,9 @@ import {
 } from '@tabler/icons-react';
 import { PositionNode } from '@/components/PositionNode';
 import { Position } from '@/types/position';
+import { useQueryClient } from '@tanstack/react-query';
 import { usePositionsTree } from '@/hooks/usePositionsTree';
+import { POSITION_PARENT_OPTIONS_QUERY_KEY } from '@/hooks/usePositions';
 import { deletePositionById } from '@/api/positions';
 import PositionForm from '@/components/PositionForm';
 
@@ -35,6 +37,7 @@ interface PositionTreeProps {
 }
 
 export function PositionTree({ showAddButton = true }: PositionTreeProps) {
+  const queryClient = useQueryClient();
   const { tree, isLoading, isError, refetch } = usePositionsTree();
   const [expanded, setExpanded] = useState<string[]>([]);
   const [editingPosition, setEditingPosition] = useState<Position | null>(null);
@@ -78,6 +81,9 @@ export function PositionTree({ showAddButton = true }: PositionTreeProps) {
       await deletePositionById(deletePosition.id);
       setDeleteConfirmation(false);
       setDeletePosition(null);
+      await queryClient.invalidateQueries({
+        queryKey: POSITION_PARENT_OPTIONS_QUERY_KEY,
+      });
       refetch();
     } catch {
       setFormError('Failed to delete position.');

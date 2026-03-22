@@ -54,4 +54,4 @@ It provides REST APIs for managing organizational positions and their hierarchic
 
 ## Future Improvements
 
-- Pagination and filtering
+- Filtering

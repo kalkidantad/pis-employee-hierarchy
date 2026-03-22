@@ -21,6 +21,8 @@ import { IconCheck, IconX, IconLoader, IconArrowBack } from '@tabler/icons-react
 import { Position } from '@/types/position';
 import { usePositions } from '@/hooks/usePositions';
 import { createPosition, updatePosition } from '@/api/positions';
+import { useQueryClient } from '@tanstack/react-query';
+import { POSITION_PARENT_OPTIONS_QUERY_KEY } from '@/hooks/usePositions';
 
 const schema = yup.object({
   title: yup
@@ -60,7 +62,9 @@ export default function PositionForm({
   initialValues,
   isLoading = false
 }: PositionFormProps) {
+  const queryClient = useQueryClient();
   const { positions } = usePositions();
+  
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -103,6 +107,7 @@ export default function PositionForm({
   const onSubmit = async (data: FormValues) => {
     setIsSubmitting(true);
     setSubmitError(null);
+
     setSubmitSuccess(false);
 
     try {
@@ -119,6 +124,9 @@ export default function PositionForm({
           parentId: data.parentId || null,
         });
       }
+      await queryClient.invalidateQueries({
+        queryKey: POSITION_PARENT_OPTIONS_QUERY_KEY,
+      });
       
       setSubmitSuccess(true);
       reset({
@@ -137,12 +145,17 @@ export default function PositionForm({
     }
   };
 
+  const parentCandidates =
+    initialValues?.id != null
+      ? positions?.filter((p) => p.id !== initialValues.id) ?? []
+      : positions ?? [];
+
   const parentOptions = [
     { value: '', label: 'No Parent (Root Position)' },
-    ...(positions?.map(pos => ({
+    ...parentCandidates.map((pos) => ({
       value: pos.id,
       label: pos.title,
-    })) || []),
+    })),
   ];
 
   return (
@@ -186,7 +199,7 @@ export default function PositionForm({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <TextInput
             label="Position Title"
-            placeholder="e.g. Chief Executive Officer"
+            placeholder="fill inthe name of the role"
             {...register('title')}
             error={errors.title?.message}
             required

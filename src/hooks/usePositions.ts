@@ -1,38 +1,23 @@
 // src/hooks/usePositions.ts
-import { useState, useEffect, useCallback } from 'react';
-import { Position } from '@/types/position';
-import { fetchPositions as fetchPositionsApi } from '@/api/positions';
+import { useQuery } from '@tanstack/react-query';
+import { fetchPositionParentOptions } from '@/api/positions';
 
+/** Shared key so mutations can invalidate and every consumer refetches together. */
+export const POSITION_PARENT_OPTIONS_QUERY_KEY = ['positions', 'parent-options'] as const;
+
+/**
+ * Parent dropdown options (flat id + title). Backed by React Query so
+ * `invalidateQueries({ queryKey: POSITION_PARENT_OPTIONS_QUERY_KEY })` refreshes
+ * all forms without a page reload.
+ */
 export function usePositions() {
-  const [positions, setPositions] = useState<Position[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setIsError(false);
-    
-    try {
-      const data = await fetchPositionsApi();
-      setPositions(data);
-    } catch (error) {
-      console.error('Error fetching positions:', error);
-      setIsError(true);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const refetch = useCallback(() => {
-    load();
-  }, [load]);
+  const { data = [], isLoading, isError, refetch } = useQuery({
+    queryKey: POSITION_PARENT_OPTIONS_QUERY_KEY,
+    queryFn: fetchPositionParentOptions,
+  });
 
   return {
-    positions,
+    positions: data,
     isLoading,
     isError,
     refetch,

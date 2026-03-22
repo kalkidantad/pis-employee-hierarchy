@@ -5,10 +5,11 @@ import {
   NotFoundException,
   OnModuleInit,
 } from '@nestjs/common';
+import { IsNull, Not } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository, TreeRepository } from 'typeorm';
 import { PositionEntity } from './position.entity';
-import { CreatePositionDto } from './dto/create-position.dto';
+import { CreatePositionDto, PaginationDto } from './dto/create-position.dto';
 import { UpdatePositionDto } from './dto/update-position.dto';
 
 @Injectable()
@@ -21,39 +22,29 @@ export class PositionsService implements OnModuleInit {
     private readonly dataSource: DataSource,
   ) {}
 
-  /**
-   * InjectRepository provides list without structure however TYPEORM provies JSON as nested structure undestanding parent-childrelationships. It uses specialized db queries
-   */
+// lifecycle interface to initialize the tree repository after the data source is ready
+// runs auto afetr the class is initialized and dependencies are injected
   onModuleInit() {
     this.treeRepo = this.dataSource.getTreeRepository(PositionEntity);
   }
+// updated from hardcoding to dynamic check of the logic
 
-  /**
-   * - Requirements state CEO is the top and only role without a manager.
-   * - This prevents multiple disconnected roots which break the expected hierarchy.
-   */
-  private async assertRootRules(name: string, parentId?: string) {
-    const isRoot = !parentId;
-    if (!isRoot) return;
+  private async assertRootRules(parentId?: string) {
+    const rootExists = await this.repo.findOne({ where: { parent: IsNull() } });
 
-    if (name.trim().toUpperCase() !== 'CEO') {
-      throw new BadRequestException(
-        'Only CEO can have no parent (root position). Provide parentId for other roles.',
-      );
+    // If no root exists yet, the first one needs be allowed
+    if (!rootExists && parentId) {
+      throw new BadRequestException('The first position created must be a root (no parentId).');
     }
 
-    const existingRoot = await this.repo
-      .createQueryBuilder('p')
-      .where('p.parentId IS NULL')
-      .getOne();
-
-    if (existingRoot) {
-      throw new ConflictException('CEO/root position already exists.');
+    // If a root already exists, all new positions need to have a parentId
+    if (rootExists && !parentId) {
+      throw new BadRequestException('A root already exists. Please provide a parentId.');
     }
   }
 
   async create(dto: CreatePositionDto) {
-    await this.assertRootRules(dto.name, dto.parentId);
+    await this.assertRootRules(dto.parentId);
 
     let parent: PositionEntity | null = null;
     if (dto.parentId) {
@@ -69,9 +60,20 @@ export class PositionsService implements OnModuleInit {
 
     return await this.repo.save(entity);
   }
+  
+  // replaced findallflat because it was inefficient and it wasn't aligning with lazy loading purpose 
 
-  async findAllFlat() {
-    return await this.repo.find({ relations: { parent: true } });
+  async findRoots() {
+    return await this.repo.find({
+      where: { parent: IsNull() }, // Only gets the top-level 
+    });
+  }
+
+  async findParentSelectOptions(): Promise<{ id: string; name: string }[]> {
+    return this.repo.find({
+      select: { id: true, name: true },
+      order: { name: 'ASC' },
+    });
   }
 
   async findOne(id: string) {
@@ -90,93 +92,103 @@ export class PositionsService implements OnModuleInit {
     return await this.treeRepo.findTrees();
   }
 
-  /**
-   * Returns immediate children of a node 
-   */
-  async findChildren(id: string) {
-    const node = await this.repo.findOne({ where: { id } });
-    if (!node) throw new NotFoundException('Position not found');
+// updated to make it efficient by avoiding double qurying 
+// and look for the node if only there is no child found
+  async findChildrenPaginated(parentId: string, dto: PaginationDto) {
+    const limit = dto.limit ?? 10;
+    const page = dto.page ?? 1;
+    const skip = (page - 1) * limit;
 
-  
-    // It's explicit and avoids relying on TreeRepository convenience methods
-    //   that vary between TypeORM versions.
-    return await this.repo.find({
-      where: { parent: { id } },
-      relations: { parent: true },
+    const [data, total] = await this.repo.findAndCount({
+      where: { parent: { id: parentId } },
+      order: { name: 'ASC' }, 
+      take: limit,
+      skip: skip,
     });
+
+    return {
+      data,
+      meta: {
+        totalItems: total,
+        itemCount: data.length,
+        itemsPerPage: limit,
+        totalPages: Math.ceil(total / limit),
+        currentPage: page,
+      },
+    };
   }
 
-  private async assertNoCycle(id: string, newParentId: string) {
-    if (id === newParentId) {
-      throw new BadRequestException('A position cannot be parent of itself.');
-    }
+// replaced assertNoCycle 
 
-    const node = await this.treeRepo.findOne({ where: { id } });
+  private async validateParentage(id: string, newParentId: string): Promise<PositionEntity> {
+
+    const newParent = await this.repo.findOneBy({ id: newParentId });
+    if (!newParent) throw new BadRequestException('ParentId does not exist');
+
+    const node = await this.treeRepo.findOneBy({ id });
     if (!node) throw new NotFoundException('Position not found');
 
-    const newParent = await this.treeRepo.findOne({ where: { id: newParentId } });
-    if (!newParent) throw new BadRequestException('parentId does not exist');
-
     const descendants = await this.treeRepo.findDescendants(node);
-    if (descendants.some((d) => d.id === newParentId)) {
-      throw new BadRequestException(
-        'Invalid parentId: would create a cycle by assigning a descendant as parent.',
-      );
+    const isInvalid = descendants.some((d) => d.id === newParentId);
+
+    if (isInvalid) {
+      throw new BadRequestException('Cycle detected: Cannot assign a descendant as a parent.');
     }
+
+    return newParent; 
   }
 
   async update(id: string, dto: UpdatePositionDto) {
+  
     const existing = await this.repo.findOne({ where: { id }, relations: { parent: true } });
     if (!existing) throw new NotFoundException('Position not found');
 
-    // Root rules:
-    // - Only CEO can be root (parentId null).
-    // - Non-CEO must always have a parent.
-    if (dto.parentId === undefined) {
-      // parent unchanged
-    } else if (!dto.parentId) {
-      // attempt to set root
-      if ((dto.name ?? existing.name).trim().toUpperCase() !== 'CEO') {
-        throw new BadRequestException('Only CEO can be root (parentId null).');
+    if (dto.parentId !== undefined) {
+      if (dto.parentId === null) {
+        // Logic for becoming a ROOT
+        const otherRoot = await this.repo.findOne({
+          where: { parent: IsNull(), id: Not(id) } 
+        });
+        if (otherRoot) throw new ConflictException('A root position already exists.');
+        
+        existing.parent = null;
+      } else {
+        // Logic for moving to a NEW PARENT
+        // Use the helper to validate the cycle AND get the object in one hit
+        existing.parent = await this.validateParentage(id, dto.parentId);
       }
-      // if some other root exists, block
-      const otherRoot = await this.repo
-        .createQueryBuilder('p')
-        .where('p.parentId IS NULL')
-        .andWhere('p.id != :id', { id })
-        .getOne();
-      if (otherRoot) throw new ConflictException('Another root position already exists.');
-      existing.parent = null;
-    } else {
-      await this.assertNoCycle(id, dto.parentId);
-      existing.parent = await this.repo.findOneByOrFail({ id: dto.parentId });
     }
 
+  
     if (dto.name !== undefined) existing.name = dto.name.trim();
     if (dto.description !== undefined) existing.description = dto.description?.trim() ?? null;
 
+
     return await this.repo.save(existing);
-  }
-
-  /**
-   * Delete rule:
-   * - We prevent deleting a node that still has children.
-   * Why: deleting a manager would leave children with no "reports-to" relationship,
-   * which violates the domain rule (everyone reports to someone except CEO).
-   */
+  }  
+  
+// updated to handle the reassignation of children's parents by their grandparent when parent is deleted instead of leaving them as orphan 
   async remove(id: string) {
-    const node = await this.treeRepo.findOne({ where: { id } });
-    if (!node) throw new NotFoundException('Position not found');
+  
+  const node = await this.treeRepo.findOne({
+    where: { id },
+    relations: { parent: true, children: true },
+  });
 
-    const children = await this.repo.find({ where: { parent: { id } } });
-    if (children.length > 0) {
-      throw new ConflictException(
-        'Cannot delete a position that has children. Reassign or delete its children first.',
-      );
+  if (!node) throw new NotFoundException('Position not found');
+
+  if (node.children && node.children.length > 0) {
+    const grandparent = node.parent || null; 
+    
+    // Update all children to point to the new parent
+    for (const child of node.children) {
+      child.parent = grandparent;
+      await this.repo.save(child);
     }
-
-    await this.repo.delete(id);
-    return { deleted: true };
   }
+
+  await this.repo.delete(id);
+  return { deleted: true, message: 'Subordinates moved to superior.' };
+}
 }
 

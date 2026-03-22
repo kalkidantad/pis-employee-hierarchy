@@ -8,7 +8,7 @@ import Providers from '@/app/providers';
 import { AppNav } from '@/components/navigation/AppNav';
 
 export const metadata: Metadata = {
-  title: "Employee Hierarchy System",
+  title: "Perago Information System",
   description: "Manage organizational structure and positions",
 };
 
@@ -18,12 +18,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <ColorSchemeScript defaultColorScheme="dark" />
-        <title>Perago Information System</title>
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <MantineProvider theme={theme} defaultColorScheme="dark">
           <Providers>
             <header className="sticky top-0 z-50 h-14 border-b border-[var(--app-border)] bg-[var(--app-surface)] shadow-lg">

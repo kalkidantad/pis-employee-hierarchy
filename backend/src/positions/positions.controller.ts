@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiConflictResponse, ApiCreatedResponse, ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import { PositionsService } from './positions.service';
-import { CreatePositionDto } from './dto/create-position.dto';
+import { CreatePositionDto, PaginationDto } from './dto/create-position.dto';
 import { UpdatePositionDto } from './dto/update-position.dto';
 
 @ApiTags('positions')
@@ -20,21 +20,31 @@ export class PositionsController {
   @Post()
   @ApiCreatedResponse({ description: 'Create a position' })
   @ApiBadRequestResponse({ description: 'Validation error / invalid parentId' })
-  @ApiConflictResponse({ description: 'CEO/root already exists' })
-  create(@Body() dto: CreatePositionDto) {
-    return this.service.create(dto);
+  @ApiConflictResponse({ description: 'Root already exists' })
+  async create(@Body() dto: CreatePositionDto) {
+    // const test = new PositionsService();
+    return await this.service.create(dto);
   }
 
   @Get()
   @ApiOkResponse({ description: 'List all positions (flat)' })
   findAll() {
-    return this.service.findAllFlat();
+    return this.service.findRoots();
   }
 
   @Get('tree')
-  @ApiOkResponse({ description: 'Get full hierarchy as a tree' })
+  @ApiOkResponse({ description: 'Get List only the root position' })
   findTree() {
     return this.service.findTree();
+  }
+
+  @Get('parent-options')
+  @ApiOkResponse({
+    description:
+      'All positions (id + name) for parent dropdowns; not paginated, minimal columns',
+  })
+  findParentOptions() {
+    return this.service.findParentSelectOptions();
   }
 
   @Get(':id')
@@ -47,8 +57,8 @@ export class PositionsController {
   @Get(':id/children')
   @ApiOkResponse({ description: 'Get immediate children of a position' })
   @ApiParam({ name: 'id', description: 'Position UUID' })
-  findChildren(@Param('id') id: string) {
-    return this.service.findChildren(id);
+  async findChildren(@Param('id') id: string) {
+    return await this.service.findChildrenPaginated(id, new PaginationDto());
   }
 
   @Patch(':id')

@@ -41,9 +41,22 @@ function toBackendCreate(payload: CreatePositionPayload) {
   };
 }
 
+/** Paginated / lazy listing: roots only (GET /positions). */
 export const fetchPositions = async (): Promise<Position[]> => {
   const { data } = await axios.get<BackendPosition[]>(API_URL);
   return data.map(toFrontend);
+};
+
+/** Full flat id+name list for parent dropdowns (single query, no pagination). */
+export const fetchPositionParentOptions = async (): Promise<Position[]> => {
+  const { data } = await axios.get<{ id: string; name: string }[]>(
+    `${API_URL}/parent-options`,
+  );
+  return data.map((p) => ({
+    id: p.id,
+    title: p.name,
+    parentId: null,
+  }));
 };
 
 export const fetchPositionsTree = async (): Promise<Position[]> => {
