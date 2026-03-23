@@ -29,7 +29,7 @@ export default function CreatePositionPage() {
             Add New Position
           </Title>
           <Text c="dimmed" size="sm" className="text-slate-400">
-            Create a new role in your organization. Set a parent for a child position (e.g. CFO under CEO).
+            Create a new role in your organization. Set a parent for a child position .
           </Text>
         </Box>
         {justCreated && (

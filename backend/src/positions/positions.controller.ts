@@ -22,19 +22,19 @@ export class PositionsController {
   @ApiBadRequestResponse({ description: 'Validation error / invalid parentId' })
   @ApiConflictResponse({ description: 'Root already exists' })
   async create(@Body() dto: CreatePositionDto) {
-    // const test = new PositionsService();
+
     return await this.service.create(dto);
   }
 
   @Get()
-  @ApiOkResponse({ description: 'List all positions (flat)' })
-  findAll() {
-    return this.service.findRoots();
+  @ApiOkResponse({ description: 'List only the top-level positions' })
+  async findRoots() {
+    return await this.service.findRoots();
   }
 
   @Get('tree')
-  @ApiOkResponse({ description: 'Get List only the root position' })
-  findTree() {
+  @ApiOkResponse({ description: 'Returns the full hierarchical tree structure' })
+  async findTree() {
     return this.service.findTree();
   }
 
@@ -43,14 +43,14 @@ export class PositionsController {
     description:
       'All positions (id + name) for parent dropdowns; not paginated, minimal columns',
   })
-  findParentOptions() {
-    return this.service.findParentSelectOptions();
+  async findParentOptions() {
+    return await this.service.findParentSelectOptions();
   }
 
   @Get(':id')
   @ApiOkResponse({ description: 'Get one position by id' })
   @ApiParam({ name: 'id', description: 'Position UUID' })
-  findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string) {
     return this.service.findOne(id);
   }
 
@@ -64,14 +64,14 @@ export class PositionsController {
   @Patch(':id')
   @ApiOkResponse({ description: 'Update a position' })
   @ApiParam({ name: 'id', description: 'Position UUID' })
-  update(@Param('id') id: string, @Body() dto: UpdatePositionDto) {
+  async update(@Param('id') id: string, @Body() dto: UpdatePositionDto) {
     return this.service.update(id, dto);
   }
 
   @Delete(':id')
   @ApiOkResponse({ description: 'Delete a position (if no children)' })
   @ApiParam({ name: 'id', description: 'Position UUID' })
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string) {
     return this.service.remove(id);
   }
 }

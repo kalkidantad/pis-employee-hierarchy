@@ -177,18 +177,35 @@ export class PositionsService implements OnModuleInit {
 
   if (!node) throw new NotFoundException('Position not found');
 
+  const isRoot = !node.parent;
+
   if (node.children && node.children.length > 0) {
-    const grandparent = node.parent || null; 
-    
+    if (isRoot) {
+      
+      const [newRoot, ...otherChildren] = node.children;
+      
+      newRoot.parent = null;
+      await this.repo.save(newRoot);
+
+      // Attach all other siblings to this new Root
+      for (const sibling of otherChildren) {
+        sibling.parent = newRoot;
+        await this.repo.save(sibling);
+      }
+    } else {
+    const grandparent = node.parent;
     // Update all children to point to the new parent
     for (const child of node.children) {
       child.parent = grandparent;
       await this.repo.save(child);
     }
   }
-
+  }
   await this.repo.delete(id);
-  return { deleted: true, message: 'Subordinates moved to superior.' };
+  return { 
+    deleted: true, 
+    message: isRoot ? 'Root replaced by successor.' : 'Subordinates moved to superior.' 
+  };
 }
 }
 
